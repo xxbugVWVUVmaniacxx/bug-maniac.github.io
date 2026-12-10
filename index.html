@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descent</title>
+<meta name="claude:search" content="An endless neon tunnel of glowing cyber spiderwebs that the viewer spirals down; scrolling speeds the fall and strong friction slows it back to a drift. A panel in the corner holds a name and tabbed links: projects being built, money, writing, music and contact. A glitchy fly occasionally gets stuck in a web, and a spider's neon living room waits at the bottom of a long dive. A personal landing page in the style of a parallax tunnel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: eerie, electric, quiet — a descent, not a sales page.
+   IDEA: a tunnel of orb webs strung in a void; scroll is the drop line.
+   PICTURE: procedurally spun webs (frame, radii, capture spiral, torn hub) at depth, glowing.
+   COLOUR and TYPE: void #030008; cyan, magenta, violet silk; Chakra Petch display, Inter text.
+   LAYOUT: fixed full-bleed stage; surface title at top of the drop, panel waiting at the bottom. */
+:root{color-scheme:dark;--bg:#030008;--ink:#e9f7ff;--cy:#2ff3ff;--mg:#ff3fd8;--vi:#9b6bff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+.surface{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;place-content:center;text-align:center;padding:0 6vw;pointer-events:none}
+.surface h1{margin:0;font:700 clamp(30px,7vw,84px)/1.02 "Chakra Petch",sans-serif;letter-spacing:.01em;color:#f2fdff;
+  text-shadow:0 0 18px rgba(47,243,255,.55),0 0 42px rgba(255,63,216,.35),-2px 0 0 rgba(255,63,216,.7),2px 0 0 rgba(47,243,255,.7);
+  animation:flick 6s infinite steps(1);overflow-wrap:anywhere}
+.surface p{margin:22px auto 0;padding:4px 12px;border-radius:12px;background:rgba(3,0,8,.6);font:500 15px/1.3 "Chakra Petch",sans-serif;color:#d6faff}
+.cue{display:block;margin:12px auto 0;width:18px;height:18px;border-right:2px solid var(--cy);border-bottom:2px solid var(--cy);transform:rotate(45deg);filter:drop-shadow(0 0 6px var(--cy));animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px) rotate(45deg)}}
+@keyframes flick{0%{opacity:1}47%{opacity:.86}48%{opacity:1}83%{opacity:.92}84%{opacity:1}}
+</style>
+<div id="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="scan"></div><div class="vig"></div>
+  <header class="surface" id="surface">
+    <h1>xxbugVWVUVmaniacxx</h1>
+    <p>Scroll to dive faster</p><span class="cue"></span>
+  </header>
+
+<style>
+.core{position:absolute;left:max(20px,3.5vw);top:max(20px,3.5vh);width:min(400px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;text-align:left;padding:22px 22px 18px;
+  border-radius:18px;background:rgba(4,0,14,.82);border:1px solid rgba(47,243,255,.28);
+  box-shadow:0 0 40px rgba(255,63,216,.16),inset 0 0 30px rgba(47,243,255,.05);backdrop-filter:blur(6px);opacity:0;pointer-events:none;overscroll-behavior:contain}
+.core h2{margin:0;font:700 clamp(20px,2.6vw,27px)/1.1 "Chakra Petch",sans-serif;color:#f2fdff;text-shadow:0 0 14px rgba(47,243,255,.5);overflow-wrap:anywhere}
+.core .sub{margin:6px 0 0;color:#bfe9f5;font-size:15px;line-height:1.45;text-wrap:pretty}
+.tabs{display:flex;gap:10px;margin:16px 0 0}
+.tabs button{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;color:#7fdde9;border:1px solid rgba(47,243,255,.35);background:rgba(47,243,255,.04);cursor:pointer;
+  transition:box-shadow .2s,color .2s,border-color .2s,background .2s}
+.tabs button:hover,.tabs button:focus-visible{color:#fff;border-color:var(--mg);box-shadow:0 0 16px rgba(255,63,216,.5);outline:none}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--cy);background:rgba(47,243,255,.14);box-shadow:0 0 18px rgba(47,243,255,.45),inset 0 0 10px rgba(47,243,255,.2)}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pane{margin:14px 0 0}
+.pane h3{margin:0 0 6px;font:600 13px/1.2 "Chakra Petch",sans-serif;color:#8fb7c6}
+.pane ul{margin:0;padding:0;list-style:none}
+.pane li+li{margin-top:2px}
+.pane a{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:6px 10px;margin:0 -10px;border-radius:10px;text-decoration:none;color:inherit}
+.pane a:hover,.pane a:focus-visible{background:rgba(47,243,255,.08);outline:none;box-shadow:inset 0 0 0 1px rgba(47,243,255,.35)}
+.pane a b{color:#e9fbff;font:600 15px/1.25 "Chakra Petch",sans-serif}
+.pane a:hover b{color:#fff;text-shadow:0 0 10px rgba(47,243,255,.7)}
+.pane a span{color:#9fb9c6;font-size:14px;line-height:1.4}
+.pane .empty{margin:0;color:#8aa3b3;font-size:14px}
+</style>
+  <section class="core" id="core" aria-label="Links">
+    <h2>xxbugVWVUVmaniacxx</h2>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-build" aria-controls="p-build" aria-selected="true" title="Building"><svg viewBox="0 0 24 24"><path d="M11.5 4.5l8 8-3 3-8-8z"/><path d="M12.5 11.5L4 20"/></svg></button>
+      <button role="tab" id="t-money" aria-controls="p-money" aria-selected="false" tabindex="-1" title="Money"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c-.8-1.3-2.5-2-4.5-2-2.5 0-4.3 1.2-4.3 3 0 4.4 9 2.4 9 6.8 0 1.9-2 3.2-4.7 3.2-2.1 0-3.9-.8-4.8-2.3"/></svg></button>
+      <button role="tab" id="t-write" aria-controls="p-write" aria-selected="false" tabindex="-1" title="Writing"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16 4.4a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.8 18.8z"/><path d="M14 6.5l3.5 3.5M4 20h7"/></svg></button>
+      <button role="tab" id="t-music" aria-controls="p-music" aria-selected="false" tabindex="-1" title="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6.5l12-2V16"/><path d="M9 6.5l12-2" stroke-width="2.8"/><ellipse cx="6.6" cy="18" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="18.6" cy="16" rx="2.6" ry="2" fill="currentColor"/></svg></button>
+      <button role="tab" id="t-mail" aria-controls="p-mail" aria-selected="false" tabindex="-1" title="Contact"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
+    </div>
+    <div class="pane" role="tabpanel" id="p-build" aria-labelledby="t-build">
+      <h3>Building</h3>
+      <ul>
+        <li><a href="https://github.com/xxbugVWVUVmaniacxx/teesh-art"><b>teesh-art</b><span>T-shirt storefront</span></a></li>
+        <li><a href="https://github.com/xxbugVWVUVmaniacxx/market-monitor"><b>market-monitor</b><span>Market ticker widget</span></a></li>
+        <li><a href="https://github.com/xxbugVWVUVmaniacxx/gmailer"><b>gmailer</b><span>Gmail bulk cleanup</span></a></li>
+        <li><a href="https://github.com/xxbugVWVUVmaniacxx/web-site"><b>web-site</b><span>Bug-and-web playground</span></a></li>
+        <li><a href="https://github.com/xxbugVWVUVmaniacxx/dotfiles"><b>dotfiles</b><span>Terminal setup</span></a></li>
+      </ul>
+    </div>
+    <div class="pane" role="tabpanel" id="p-money" aria-labelledby="t-money" hidden>
+      <h3>Money</h3><p class="empty">Coming soon.</p>
+    </div>
+    <div class="pane" role="tabpanel" id="p-write" aria-labelledby="t-write" hidden>
+      <h3>Writing</h3><p class="empty">Nothing posted yet. Writing links go here.</p>
+    </div>
+    <div class="pane" role="tabpanel" id="p-music" aria-labelledby="t-music" hidden>
+      <h3>Music</h3><p class="empty">Music links go here.</p>
+    </div>
+    <div class="pane" role="tabpanel" id="p-mail" aria-labelledby="t-mail" hidden>
+      <h3>Contact</h3>
+      <ul><li><a href="https://github.com/xxbugVWVUVmaniacxx"><b>GitHub</b><span>github.com/xxbugVWVUVmaniacxx</span></a></li></ul>
+      <p class="empty" style="margin-top:6px">Email and other contact details go here.</p>
+    </div>
+  </section>
+
+<style>
+.fly{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer;opacity:0;pointer-events:none;color:#ffd6f4}
+.fly .hit{width:44px;height:44px;border-radius:50%}
+.fly .tag{font:600 12px/1.2 "Chakra Petch",sans-serif;white-space:nowrap;padding:3px 8px;border-radius:8px;background:rgba(3,0,8,.85);border:1px solid rgba(190,255,60,.6);color:#e8ffc2;text-shadow:0 0 8px rgba(190,255,60,.7)}
+.fly:hover .tag,.fly:focus-visible .tag{border-color:var(--cy);color:#fff;outline:none}
+.bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:8px 12px;border-radius:12px;background:rgba(4,0,14,.88);border:1px solid rgba(255,63,216,.55);
+  color:#ffe9fb;font:600 15px/1.25 "Chakra Petch",sans-serif;white-space:nowrap;box-shadow:0 0 18px rgba(255,63,216,.35);opacity:0;pointer-events:none}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border-right:inherit;border-bottom:inherit;transform:translateX(-50%) rotate(45deg)}
+.toast{position:absolute;left:50%;bottom:max(24px,5vh);transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(4,0,14,.85);border:1px solid rgba(47,243,255,.4);
+  color:#e9f7ff;font:500 15px "Chakra Petch",sans-serif;box-shadow:0 0 24px rgba(47,243,255,.25);opacity:0;pointer-events:none;transition:opacity .5s;max-width:calc(100vw - 40px);text-align:center}
+.toast b{color:var(--cy);font-weight:700}
+#flash{position:absolute;inset:0;background:#ffd8f6;opacity:0;pointer-events:none;mix-blend-mode:screen}
+</style>
+  <button class="fly" id="fly" type="button" tabindex="-1" aria-label="A bug is stuck in the web. Open its bug report"><span class="hit"></span><span class="tag">Known issue · won't fix</span></button>
+  <button class="fly spider" id="spiderBtn" type="button" tabindex="-1" aria-label="A red spider. Open the tuning panel"><span class="hit"></span><span class="tag">Tune me</span></button>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div id="flash"></div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:rgba(2,0,6,.6);backdrop-filter:blur(3px);z-index:5}
+.modal.open{display:grid}
+.issue{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:24px 24px 18px;border-radius:18px;background:#07021a;border:1px solid rgba(47,243,255,.35);box-shadow:0 0 50px rgba(255,63,216,.25)}
+.issue h3{margin:0;font:700 clamp(20px,3vw,25px)/1.15 "Chakra Petch",sans-serif;color:#f2fdff}
+.issue h3 span{color:#7f93a3;font-weight:500}
+.issue .meta{margin:8px 0 0;color:#9fb6c4;font-size:14px}
+.issue .meta b{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:10px;background:rgba(155,107,255,.22);color:#d9c9ff;font:600 13px "Chakra Petch",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.chips li{padding:2px 10px;border-radius:10px;font:600 13px "Chakra Petch",sans-serif;border:1px solid}
+.issue dl{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.issue dt{color:#8aa3b3}.issue dd{margin:0;color:#e2f4fb}
+.issue blockquote{margin:16px 0 0;padding:10px 14px;border-left:2px solid var(--mg);background:rgba(255,63,216,.06);color:#f3dcef;border-radius:0 10px 10px 0}
+.issue blockquote cite{display:block;margin-top:4px;color:#b28fb0;font-style:normal;font-size:13px}
+.issue .x{margin-top:16px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(47,243,255,.45);background:rgba(47,243,255,.06);color:#d6faff;font:600 14px "Chakra Petch",sans-serif;cursor:pointer}
+.issue .x:hover,.issue .x:focus-visible{border-color:var(--mg);box-shadow:0 0 14px rgba(255,63,216,.45);outline:none}
+</style>
+<style>
+.fly.spider .tag{border-color:rgba(255,70,70,.7);color:#ffd0d0;text-shadow:0 0 8px rgba(255,60,60,.8)}
+.tune{position:fixed;top:max(20px,3.5vh);right:max(20px,3.5vw);width:min(290px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;padding:14px 16px 12px;border-radius:16px;
+  background:rgba(10,0,6,.88);border:1px solid rgba(255,70,70,.5);box-shadow:0 0 30px rgba(255,40,60,.25);color:#ffe3e3;font-size:13px;z-index:4;backdrop-filter:blur(6px)}
+.tune[hidden]{display:none}
+.tune header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tune h3{margin:0;font:700 15px "Chakra Petch",sans-serif;color:#fff;text-shadow:0 0 10px rgba(255,60,60,.7)}
+.tune .x{width:32px;height:32px;border:0;border-radius:50%;background:none;color:#ffb3b3;font-size:20px;line-height:1;cursor:pointer}
+.tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-top:8px}
+.tune output{color:#ff9d9d;font:600 12px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.tune input{grid-column:1/-1;width:100%;accent-color:#ff4a5a;height:22px;margin:0}
+.tune .row{display:flex;gap:8px;margin-top:12px}
+.tune .row button{flex:1;min-height:36px;border-radius:18px;border:1px solid rgba(255,70,70,.55);background:rgba(255,60,60,.08);color:#ffe3e3;font:600 13px "Chakra Petch",sans-serif;cursor:pointer}
+.tune .row button:hover,.tune .row button:focus-visible{background:rgba(255,60,60,.2);outline:none}
+.tune .note{margin:8px 0 0;color:#c99;font-size:12px;min-height:1.2em}
+</style>
+<div class="tune" id="tune" hidden role="dialog" aria-label="Tuning">
+  <header><h3>Tuning</h3><button class="x" id="tuneClose" type="button" aria-label="Close tuning">&times;</button></header>
+  <div id="tuneSliders"></div>
+  <div class="row"><button type="button" id="tuneCopy">Copy values</button><button type="button" id="tuneReset">Reset</button></div>
+  <p class="note" id="tuneNote"></p>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="issue-title">
+  <div class="issue">
+    <h3 id="issue-title">There is a spider in production <span>#404</span></h3>
+    <p class="meta"><b>Closed</b> opened by a fly · closed as won't fix</p>
+    <ul class="chips">
+      <li style="color:#ff8fe6;border-color:rgba(255,63,216,.5)">bug</li>
+      <li style="color:#9ff7ff;border-color:rgba(47,243,255,.5)">wontfix</li>
+      <li style="color:#cdb8ff;border-color:rgba(155,107,255,.5)">arachnid</li>
+      <li style="color:#ffd27a;border-color:rgba(255,190,80,.5)">sticky</li>
+    </ul>
+    <dl>
+      <dt>Steps</dt><dd>Fly into the website. Get stuck.</dd>
+      <dt>Expected</dt><dd>To leave.</dd>
+      <dt>Actual</dt><dd>Am lunch.</dd>
+    </dl>
+    <blockquote>Working as intended. The spider has seniority.<cite>— maintainer</cite></blockquote>
+    <button class="x" id="closeIssue" type="button">Close issue</button>
+  </div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const surface=document.getElementById('surface'),core=document.getElementById('core');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,F=0,small=false;
+const R=1.35,GAP=.55,Z0=1.25,NL=18,EXT=1.55;let TWIST=.21,SPIN=.38;
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cross=(ax,ay,bx,by)=>ax*by-ay*bx;
+
+// One web, spun once: frame, radii, capture spiral, torn hub.
+function makeWeb(seed){
+  const r=rng(seed);
+  const K=6,fv=[];
+  for(let k=0;k<K;k++){const a=(k+(r()-.5)*.5)/K*Math.PI*2,rad=R*(1.1+r()*.32);fv.push([Math.cos(a)*rad,Math.sin(a)*rad])}
+  const N=small?20:26,sp=[];
+  for(let j=0;j<N;j++){
+    const a=(j+(r()-.5)*.45)/N*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a);let best=9;
+    for(let k=0;k<K;k++){const P=fv[k],Q=fv[(k+1)%K],ex=Q[0]-P[0],ey=Q[1]-P[1],d=cross(dx,dy,ex,ey);if(Math.abs(d)<1e-9)continue;
+      const t=cross(P[0],P[1],ex,ey)/d,u=cross(P[0],P[1],dx,dy)/d;if(t>0&&u>=0&&u<=1&&t<best)best=t}
+    sp.push({a,dx,dy,len:best,cut:R*.33*(.82+r()*.42)});
+  }
+  const segs=[],lines=[],anchors=[],dew=[];
+  const T=small?24:32,tot=N*T,pts=[];
+  for(let k=0;k<=tot;k++){const j=k%N,s=Math.max(.06,.93-.8*(k/tot)+(r()-.5)*.012),S=sp[j];pts.push([S.dx*S.len*s,S.dy*S.len*s,S.len*s,j])}
+  for(let k=0;k<tot;k++){
+    const A=pts[k],B=pts[k+1],inA=A[2]<sp[A[3]].cut,inB=B[2]<sp[B[3]].cut;
+    if(inA&&inB)continue;
+    if(inA||inB){if(r()<.45){const O=inA?B:A,I=inA?A:B,f=.25+r()*.35,ex=O[0]+(I[0]-O[0])*f,ey=O[1]+(I[1]-O[1])*f,cu=(r()-.5)*.08;
+        segs.push(O[0],O[1],(O[0]+ex)/2+cu*(ey-O[1])*3,(O[1]+ey)/2-cu*(ex-O[0])*3,ex,ey)}continue}
+    if(r()<.022)continue;
+    const sag=.955-r()*.03,mx=(A[0]+B[0])/2*sag,my=(A[1]+B[1])/2*sag;
+    segs.push(A[0],A[1],mx,my,B[0],B[1]);
+    if(r()<.035){const t=.2+r()*.6,u=1-t;dew.push(u*u*A[0]+2*u*t*mx+t*t*B[0],u*u*A[1]+2*u*t*my+t*t*B[1],.004+r()*.01,r()*6)}
+  }
+  for(const S of sp){lines.push(S.dx*S.cut,S.dy*S.cut,S.dx*S.len,S.dy*S.len);
+    if(r()<.4){const b=S.a+(r()-.5)*.5,l=S.cut*(.1+r()*.12);segs.push(S.dx*S.cut,S.dy*S.cut,S.dx*(S.cut-l*.5)+Math.cos(b)*l*.2,S.dy*(S.cut-l*.5)+Math.sin(b)*l*.2,Math.cos(b)*(S.cut-l),Math.sin(b)*(S.cut-l))}}
+  for(let k=0;k<K;k++){const P=fv[k],Q=fv[(k+1)%K];lines.push(P[0],P[1],Q[0],Q[1]);anchors.push(P[0],P[1],P[0]*3.2,P[1]*3.2)}
+  return{segs,lines,anchors,dew};
+}
+
+// Bake the web once per colour into a glowing texture; every layer reuses it.
+const HUES=[186,312,268];
+let web=null,tex=[],TS=0,KS=0,layers=[],dust=[];
+function bake(){
+  web=makeWeb(1337);
+  TS=small?1100:1700;KS=TS/(2*EXT*R);tex=[];
+  const P=new Path2D(),S=web.segs,L=web.lines;
+  for(let k=0;k<S.length;k+=6){P.moveTo(S[k],S[k+1]);P.quadraticCurveTo(S[k+2],S[k+3],S[k+4],S[k+5])}
+  for(let k=0;k<L.length;k+=4){P.moveTo(L[k],L[k+1]);P.lineTo(L[k+2],L[k+3])}
+  for(const h of HUES){
+    const c=document.createElement('canvas');c.width=c.height=TS;const x=c.getContext('2d');
+    x.translate(TS/2,TS/2);x.scale(KS,KS);x.lineCap='round';x.globalCompositeOperation='lighter';
+    const px=1/KS;
+    x.strokeStyle=`hsla(${h},100%,60%,.10)`;x.lineWidth=px*9;x.stroke(P);
+    x.strokeStyle=`hsla(${h},100%,64%,.34)`;x.lineWidth=px*3.4;x.stroke(P);
+    x.strokeStyle=`hsla(${h},100%,88%,.9)`;x.lineWidth=px*1.25;x.stroke(P);
+    tex.push(c);
+  }
+  layers=[];for(let i=0;i<NL;i++)layers.push({z:Z0+i*GAP,t:i%3,rot:i*TWIST,ph:i*1.7});
+  const r=rng(42),n=small?130:240;dust=[];
+  for(let i=0;i<n;i++)dust.push({x:(r()-.5)*5,y:(r()-.5)*5,z:r()*11,v:.2+r()*.8});
+}
+const LOOP=NL*GAP;let ORB=.16,ORBW=.9;
+// Corkscrew: the tunnel's axis stays put (its far end is fixed at the centre of the screen) and the camera
+// travels a helix around that axis, so near webs swing around you while the depths hold still.
+let bx=0,by=0,cbx=0,cby=0;
+function bend(){bx=cbx;by=cby}
+
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2),wasSmall=small;
+  W=innerWidth;H=innerHeight;small=W<600;F=small?Math.max(Math.min(W,H)*.71,H*.4):Math.min(W,H)*.62;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(!web||wasSmall!==small)bake();
+}
+addEventListener('resize',resize);resize();
+
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+// Speed model: an idle cruise, scroll adds a boost that bleeds away, speed eases toward the target both ways.
+const BOOST_REV=-1.1;let VMIN=reduced?0:.045,BOOST_MAX=3.6,BOOST_DECAY=.42,EASE_UP=.22,EASE_DOWN=.32,PUSH=1;
+let cam=Z0-1.45,speed=0,boost=0,dir=1,last=0,start=cam,shown=false,so=1;
+function push(d){if(reduced||!d||egg!=='tunnel'||modal.classList.contains('open'))return;dir=d>0?1:-1;boost=clamp(boost+d,BOOST_REV,BOOST_MAX)}
+addEventListener('wheel',e=>{if(e.ctrlKey||e.target.closest('.core,.modal,.tune'))return;e.preventDefault();push((e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*H:e.deltaY)*.0032*PUSH)},{passive:false});
+let ty=null;
+addEventListener('touchstart',e=>{ty=e.target.closest('.core,.modal,.tune')?null:e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(ty===null)return;const y=e.touches[0].clientY;push((ty-y)*.012*PUSH);ty=y},{passive:true});
+addEventListener('touchend',()=>{ty=null});
+addEventListener('keydown',e=>{const k=e.key;if(e.target.closest&&e.target.closest('.core,.modal,.tune'))return;
+  if(k==='ArrowDown'||k==='PageDown'||(k===' '&&e.target===document.body)){push(1.2);e.preventDefault()}
+  else if(k==='ArrowUp'||k==='PageUp'){push(-1);e.preventDefault()}});
+
+// ---------- Easter eggs ----------
+const flyBtn=document.getElementById('fly'),bubble=document.getElementById('bubble'),toast=document.getElementById('toast'),flash=document.getElementById('flash'),modal=document.getElementById('modal');
+const EGG_DEPTH=32;
+let egg='tunnel',roomZ=0,stopZ=0,eggT=0,fly=null,nextFly=14+Math.random()*12,toastTimer=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function toastMsg(h){toast.innerHTML=h;toast.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.opacity=0,3800)}
+
+// A neon stroke in the same three-pass glow as the webs. Widths are in screen px; the context is in local units.
+function neon(path,h,a,px,w){
+  ctx.strokeStyle=`hsla(${h},100%,60%,${.12*a})`;ctx.lineWidth=px*(w||1)*7;ctx.stroke(path);
+  ctx.strokeStyle=`hsla(${h},100%,66%,${.4*a})`;ctx.lineWidth=px*(w||1)*2.8;ctx.stroke(path);
+  ctx.strokeStyle=`hsla(${h},100%,90%,${.95*a})`;ctx.lineWidth=px*(w||1)*1.1;ctx.stroke(path);
+}
+
+// The fly: stuck to a thread on one web layer, wings buzzing, glitching in and out.
+function spawnFly(t){
+  const want=rand(1.3,2.6);let best=null,bd=9;for(const L of layers){const d=Math.abs(L.z-cam-want);if(L.z-cam>1.1&&d<bd){bd=d;best=L}}
+  if(!best){nextFly=t+3;return}
+  // pick a thread point that will land on open screen: not under the panel, not at the edges
+  const dz=best.z-cam,sc=F/dz,n=Math.round((best.z-Z0)/GAP),th=n*TWIST+cam*SPIN,c=Math.cos(th),sn=Math.sin(th),ox=W/2+cbx*sc,oy=H/2+cby*sc;
+  const pr=parseFloat(core.style.opacity)>.3?core.getBoundingClientRect():null,S=web.segs;let k=-1;
+  for(let tries=0;tries<300;tries++){const q=Math.floor(Math.random()*(S.length/6))*6,r=Math.hypot(S[q],S[q+1]);if(r<.5*R||r>1.05*R)continue;
+    const x=ox+(S[q]*c-S[q+1]*sn)*sc,y=oy+(S[q]*sn+S[q+1]*c)*sc;
+    if(x<90||x>W-90||y<70||y>H-90)continue;if(pr&&x>pr.left-80&&x<pr.right+80&&y>pr.top-60&&y<pr.bottom+70)continue;k=q;break}
+  if(k<0){nextFly=t+4;return}
+  fly={L:best,n:Math.round((best.z-Z0)/GAP),x:S[k],y:S[k+1],ang:rand(0,6.283),born:t,life:rand(8,13)};
+}
+// Red spider: appears after scrolling back a little; clicking it opens the tuning panel.
+const spiderBtn=document.getElementById('spiderBtn'),tune=document.getElementById('tune');
+let spi=null,back=0;
+function spawnSpider(t){
+  const keep=fly;spawnFly(t);if(fly===keep||!fly){return}
+  spi=Object.assign(fly,{life:16});fly=keep;
+}
+function drawSpider(ox,oy,c,sn,ss,dz,a,t,dpr){
+  const f=spi,age=t-f.born;if(age>f.life){spi=null;return}
+  const life=clamp(age/.6,0,1)*clamp((f.life-age)/1.2,0,1),sx=ox+(f.x*c-f.y*sn)*ss,sy=oy+(f.x*sn+f.y*c)*ss;a*=life;
+  if(Math.random()>.04+(1-life)*.4){
+    const sz=.06*ss,rot=Math.atan2(sn,c)+f.ang,px=1/sz;
+    ctx.globalCompositeOperation='source-over';ctx.setTransform(dpr,0,0,dpr,0,0);
+    const hg=ctx.createRadialGradient(sx,sy,0,sx,sy,sz*3.6);hg.addColorStop(0,`rgba(4,0,2,${.97*a})`);hg.addColorStop(.55,`rgba(4,0,2,${.85*a})`);hg.addColorStop(1,'rgba(4,0,2,0)');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(sx,sy,sz*3.6,0,6.283);ctx.fill();ctx.globalCompositeOperation='lighter';
+    for(const [h,j] of [[186,1],[312,-1],[0,0]]){
+      const jx=j*.1+(Math.random()-.5)*.2*Math.abs(j),jy=(Math.random()-.5)*.2*Math.abs(j);
+      ctx.setTransform(dpr*sz*Math.cos(rot),dpr*sz*Math.sin(rot),-dpr*sz*Math.sin(rot),dpr*sz*Math.cos(rot),dpr*(sx+jx*sz),dpr*(sy+jy*sz));
+      const al=a*(j?.4:1),hu=j?h:356;
+      const b=new Path2D();b.ellipse(-.55,0,.72,.56,0,0,6.283);b.ellipse(.42,0,.38,.33,0,0,6.283);
+      [.62,.48,.32,.16].forEach((lx,i)=>{const tw=Math.sin(t*3+i*1.3)*.06;for(const sd of[-1,1]){const fw=(1.5-i)*.35;
+        b.moveTo(lx,sd*.25);b.lineTo(lx+fw*.6,sd*(1+tw));b.lineTo(lx+fw*1.15,sd*(1.75+tw))}});
+      if(!j){ctx.fillStyle=`hsla(356,100%,55%,${.38*al})`;ctx.fill(b)}
+      neon(b,hu,al,px,j?1:1.3);
+      if(!j){const e=new Path2D();e.arc(.62,-.1,.06,0,6.283);e.arc(.62,.1,.06,0,6.283);ctx.fillStyle=`rgba(255,240,240,${al})`;ctx.fill(e)}
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  const show=dz>.45&&dz<3.4,op=(show?clamp((3.4-dz)/.5,0,1)*clamp((dz-.45)/.4,0,1):0)*life;
+  spiderBtn.style.opacity=op;spiderBtn.style.pointerEvents=op>.4?'auto':'none';spiderBtn.tabIndex=op>.4?0:-1;
+  spiderBtn.style.transform=`translate(${sx-60}px,${sy-22+.06*ss}px)`;spiderBtn.style.width='120px';
+}
+// Tuning panel: every slider changes the live value; values persist in this browser.
+const TUNE=[
+  ['Cruise speed','VMIN',0,.3,.005,()=>VMIN,v=>VMIN=v],
+  ['Scroll push','PUSH',.2,3,.05,()=>PUSH,v=>PUSH=v],
+  ['Top speed','BOOST_MAX',.5,8,.1,()=>BOOST_MAX,v=>BOOST_MAX=v],
+  ['Braking (lower = stronger)','BOOST_DECAY',.1,2,.02,()=>BOOST_DECAY,v=>BOOST_DECAY=v],
+  ['Speed-up ease','EASE_UP',.05,1.5,.01,()=>EASE_UP,v=>EASE_UP=v],
+  ['Slow-down ease','EASE_DOWN',.05,1.5,.01,()=>EASE_DOWN,v=>EASE_DOWN=v],
+  ['Twist between webs','TWIST',0,.8,.01,()=>TWIST,v=>TWIST=v],
+  ['Spin while moving','SPIN',-1.5,1.5,.01,()=>SPIN,v=>SPIN=v],
+  ['Corkscrew size','ORB',0,.5,.005,()=>ORB,v=>ORB=v],
+  ['Corkscrew tightness','ORBW',0,3,.02,()=>ORBW,v=>ORBW=v]];
+const DEFAULTS=Object.fromEntries(TUNE.map(r=>[r[1],r[5]()]));
+const tuneBox=document.getElementById('tuneSliders'),note=document.getElementById('tuneNote');
+function saveTune(){try{localStorage.setItem('descent-tune',JSON.stringify(Object.fromEntries(TUNE.map(r=>[r[1],r[5]()]))))}catch(e){}}
+tuneBox.innerHTML=TUNE.map(([l,k,mn,mx,st])=>`<label>${l}<output id="o-${k}"></output><input type="range" id="i-${k}" min="${mn}" max="${mx}" step="${st}"></label>`).join('');
+function syncTune(){for(const r of TUNE){const v=r[5]();document.getElementById('i-'+r[1]).value=v;document.getElementById('o-'+r[1]).textContent=(+v).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')}}
+for(const r of TUNE)document.getElementById('i-'+r[1]).addEventListener('input',e=>{r[6](parseFloat(e.target.value));syncTune();saveTune()});
+try{const sv=JSON.parse(localStorage.getItem('descent-tune')||'null');if(sv)for(const r of TUNE)if(typeof sv[r[1]]==='number')r[6](sv[r[1]])}catch(e){}
+if(reduced)VMIN=0;
+syncTune();
+spiderBtn.addEventListener('click',()=>{tune.hidden=false;syncTune();spi=null;spiderBtn.style.opacity=0;spiderBtn.style.pointerEvents='none';document.getElementById('tuneClose').focus()});
+document.getElementById('tuneClose').addEventListener('click',()=>{tune.hidden=true});
+document.getElementById('tuneReset').addEventListener('click',()=>{for(const r of TUNE)r[6](DEFAULTS[r[1]]);syncTune();saveTune();note.textContent='Back to defaults.'});
+document.getElementById('tuneCopy').addEventListener('click',()=>{const txt=TUNE.map(r=>`${r[0]}: ${(+r[5]()).toFixed(3)}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>note.textContent='Copied. Paste it into the chat.',()=>{note.textContent='Copy blocked here. Values: '+TUNE.map(r=>(+r[5]()).toFixed(3)).join(', ')})});
+
+function drawFly(ox,oy,c,sn,ss,dz,a,t,dpr){
+  const f=fly,age=t-f.born,life=clamp(age/.6,0,1)*clamp((f.life-age)/1.2,0,1),sx=ox+(f.x*c-f.y*sn)*ss,sy=oy+(f.x*sn+f.y*c)*ss,glitch=Math.random()<.05+(1-life)*.5;
+  if(age>f.life){fly=null;nextFly=t+rand(20,50);return}
+  a*=life;
+  if(!glitch){
+    const sz=.062*ss,rot=Math.atan2(sn,c)+f.ang,px=1/sz;
+    ctx.globalCompositeOperation='source-over';ctx.setTransform(dpr,0,0,dpr,0,0);
+    const hg=ctx.createRadialGradient(sx,sy,0,sx,sy,sz*3.4);hg.addColorStop(0,`rgba(2,0,6,${.97*a})`);hg.addColorStop(.55,`rgba(2,0,6,${.85*a})`);hg.addColorStop(1,'rgba(2,0,6,0)');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(sx,sy,sz*3.4,0,6.283);ctx.fill();
+    ctx.globalCompositeOperation='lighter';
+    for(const [h,j] of [[186,1],[312,-1],[0,0]]){
+      const jx=(Math.random()-.5)*.25*(j?1:0)+j*.12,jy=(Math.random()-.5)*.25*(j?1:0);
+      ctx.setTransform(dpr*sz*Math.cos(rot),dpr*sz*Math.sin(rot),-dpr*sz*Math.sin(rot),dpr*sz*Math.cos(rot),dpr*(sx+jx*sz),dpr*(sy+jy*sz));
+      const al=a*(j?.45:1),hu=j?h:78,buzz=Math.sin(t*70)*.35;
+      const b=new Path2D();b.ellipse(0,0,1,.48,0,0,6.283);b.ellipse(1.15,0,.34,.36,0,0,6.283);
+      for(const sd of[-1,1])for(const lx of[-.4,.15,.6]){b.moveTo(lx,sd*.4);b.lineTo(lx-.25,sd*.95);b.lineTo(lx-.45,sd*1.05)}
+      const w=new Path2D();w.ellipse(-.2,-.75,.95,.38,-.5+buzz,0,6.283);w.ellipse(-.2,.75,.95,.38,.5-buzz,0,6.283);
+      if(!j){ctx.fillStyle=`hsla(78,100%,60%,${.35*al})`;ctx.fill(b)}
+      ctx.fillStyle=`hsla(${j?h:70},100%,82%,${.16*al})`;ctx.fill(w);
+      neon(w,j?h:70,al*.75,px,.8);neon(b,hu,al,px,j?1:1.3);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  const show=dz>.45&&dz<3,op=(show?clamp((3-dz)/.5,0,1)*clamp((dz-.45)/.4,0,1):0)*life;
+  flyBtn.style.opacity=op;flyBtn.style.pointerEvents=op>.4?'auto':'none';flyBtn.tabIndex=op>.4?0:-1;
+  flyBtn.style.transform=`translate(${sx-60}px,${sy-22+.05*ss}px)`;flyBtn.style.width='120px';
+}
+flyBtn.addEventListener('click',()=>{modal.classList.add('open');document.getElementById('closeIssue').focus()});
+function closeModal(){modal.classList.remove('open')}
+document.getElementById('closeIssue').addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+
+// The spider's living room, at the end of a long dive: neon line art in the tunnel's own style.
+function drawRoom(dz,t,dpr){
+  if(dz<.1)return;
+  const s=F/dz,ox=W/2+(cbx-(Math.sin(t*.13)*.02))*s,oy=H/2+(cby-(Math.cos(t*.11)*.016))*s,a=clamp(1-(dz-2.2)/3.5,0,1)*clamp((dz-.3)/.6,0,1);
+  if(a<.01){bubble.style.opacity=0;return}
+  const px=1/s,since=egg==='arrived'?t-eggT:egg==='eject'?99:-1;
+  ctx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);
+  // the room's dark interior, so the void doesn't shine through
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(9,3,22,${.94*a})`;
+  const room=new Path2D();room.roundRect(-.44,-.28,.88,.56,.03);ctx.fill(room);
+  ctx.globalCompositeOperation='lighter';
+  // lamp light and TV light
+  let g=ctx.createRadialGradient(-.31,-.08,0,-.31,-.08,.32);g.addColorStop(0,`rgba(255,90,190,${.32*a})`);g.addColorStop(1,'rgba(255,90,190,0)');ctx.fillStyle=g;ctx.fill(room);
+  const fl=.75+.25*Math.sin(t*9)*Math.sin(t*3.1);
+  g=ctx.createRadialGradient(.26,.0,0,.26,.0,.3);g.addColorStop(0,`rgba(60,230,255,${.26*a*fl})`);g.addColorStop(1,'rgba(60,230,255,0)');ctx.fillStyle=g;ctx.fill(room);
+  neon(room,268,a,px,1.2);
+  // floor, rug, framed web on the wall
+  let p=new Path2D();p.moveTo(-.44,.19);p.lineTo(.44,.19);p.ellipse(-.02,.235,.2,.025,0,0,6.283);neon(p,268,a*.7,px);
+  p=new Path2D();p.rect(.04,-.22,.1,.075);for(let i=0;i<6;i++){const an=i/6*6.283;p.moveTo(.09,-.1825);p.lineTo(.09+Math.cos(an)*.035,-.1825+Math.sin(an)*.03)}
+  p.ellipse(.09,-.1825,.02,.017,0,0,6.283);neon(p,186,a*.8,px,.8);
+  // lamp
+  p=new Path2D();p.moveTo(-.31,.19);p.lineTo(-.31,-.04);p.moveTo(-.345,.19);p.lineTo(-.275,.19);p.moveTo(-.35,-.04);p.lineTo(-.27,-.04);p.lineTo(-.29,-.11);p.lineTo(-.33,-.11);p.closePath();neon(p,330,a,px);
+  // TV on a stand, glowing
+  p=new Path2D();p.roundRect(.18,-.06,.17,.11,.01);p.moveTo(.265,.05);p.lineTo(.265,.08);p.moveTo(.2,.19);p.lineTo(.2,.08);p.lineTo(.33,.08);p.lineTo(.33,.19);neon(p,186,a,px);
+  ctx.fillStyle=`rgba(60,230,255,${.18*a*fl})`;ctx.fillRect(.185,-.055,.16,.1);
+  // couch (seen from behind, facing the TV)
+  p=new Path2D();p.roundRect(-.22,-.01,.3,.13,.03);p.moveTo(-.24,.19);p.lineTo(-.24,.06);p.quadraticCurveTo(-.24,.03,-.21,.03);
+  p.moveTo(.1,.19);p.lineTo(.1,.06);p.quadraticCurveTo(.1,.03,.07,.03);p.moveTo(-.24,.15);p.lineTo(.1,.15);neon(p,312,a,px,1.1);
+  // the spider: head peeking over the couch, bathrobe on her shoulders, legs draped everywhere
+  const turn=clamp((since-.7)/.5,0,1),hx=-.07+turn*.012,hy=-.045;
+  p=new Path2D();p.ellipse(-.07,.0,.075,.05,0,3.3,6.12);p.moveTo(-.135,-.01);p.quadraticCurveTo(-.07,.04,-.005,-.01);
+  p.moveTo(-.07,-.035);p.lineTo(-.07,.0);neon(p,322,a,px,1.1);
+  p=new Path2D();p.ellipse(hx,hy,.036,.03,0,0,6.283);neon(p,268,a,px,1.1);
+  p=new Path2D();
+  const legs=[[-.13,-.02,-.19,-.08,-.23,-.01],[-.125,-.005,-.2,-.03,-.215,.03],[-.01,-.02,.04,-.09,.075,-.03],[-.015,-.005,.06,-.04,.085,.02],
+    [-.12,-.03,-.16,-.11,-.205,-.075],[-.02,-.03,.0,-.12,.05,-.1],[-.11,.0,-.15,.05,-.18,.045],[-.03,.0,.0,.06,.03,.05]];
+  legs.forEach(([x1,y1,x2,y2,x3,y3],i)=>{const w=Math.sin(t*1.3+i)*.004;p.moveTo(x1,y1);p.lineTo(x2+w,y2-w);p.lineTo(x3+w,y3)});
+  neon(p,268,a*.9,px,.9);
+  // mug of something hot in one leg
+  p=new Path2D();p.rect(.07,-.06,.022,.026);p.moveTo(.092,-.054);p.quadraticCurveTo(.104,-.047,.092,-.04);
+  for(let i=0;i<2;i++){const sx=.076+i*.01,ph=t*2+i*2;p.moveTo(sx,-.066);p.quadraticCurveTo(sx+.006*Math.sin(ph),-.078,sx,-.09)}
+  neon(p,330,a,px,.8);
+  // eight eyes light up one by one as she turns around
+  for(let i=0;i<8;i++){const on=clamp((since-.9-i*.08)/.12,0,1);if(on<=0)continue;
+    const ex=hx+(i<4?(i-1.5)*.012:(i-5.5)*.017),ey=hy+(i<4?-.004:.009),er=i<4?.0035:.0055;
+    const eg=new Path2D();eg.arc(ex,ey,er,0,6.283);ctx.fillStyle=`rgba(255,235,250,${a*on})`;ctx.fill(eg);neon(eg,322,a*on,px,.7)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // what she says
+  const line=since<1.7?'':since<3.9?"it's 2am. what.":"out."
+  if(line&&egg==='arrived'){bubble.textContent=line;bubble.style.opacity=1;bubble.style.transform=`translate(${ox+hx*s}px,${oy+(hy-.05)*s}px) translate(-50%,-100%)`}
+  else bubble.style.opacity=0;
+}
+
+function frame(ms){
+  const t=reduced?0:ms/1000,dt=last?clamp((ms-last)/1000,0,.05):0;last=ms;
+  boost*=Math.exp(-dt/BOOST_DECAY);
+  if(egg==='approach'){boost=0;const tg=clamp((stopZ-cam)*.85,0,2.4);speed+=(tg-speed)*(1-Math.exp(-dt/.35));if(stopZ-cam<.02){egg='arrived';eggT=t;speed=0}}
+  else if(egg==='arrived'){boost=0;speed=0;if(t-eggT>5.6){egg='eject';eggT=t;flash.style.transition='none';flash.style.opacity=.55}}
+  else if(egg==='eject'){boost=0;speed+=(-7.5-speed)*(1-Math.exp(-dt/.22));flash.style.transition='opacity .9s';flash.style.opacity=0;
+    if(t-eggT>1.5){egg='tunnel';start=cam;shown=false;dir=1;speed=-1.2;toastMsg('<b>Achievement unlocked:</b> woke the neighbor')}}
+  else{const tgt=VMIN*dir+boost;speed+=(tgt-speed)*(1-Math.exp(-dt/(Math.abs(tgt)>Math.abs(speed)?EASE_UP:EASE_DOWN)))}
+  cam+=speed*dt;
+  if(egg==='tunnel'&&speed<0)back+=-speed*dt;else back=Math.max(0,back-dt*.02);
+  const camX=reduced?0:Math.sin(t*.13)*.02,camY=reduced?0:Math.cos(t*.11)*.016;
+  const dpr=cv.width/W,depth=cam-start,phi=cam*ORBW;cbx=-ORB*Math.cos(phi);cby=-ORB*Math.sin(phi);
+  if(egg==='tunnel'&&!reduced&&depth>EGG_DEPTH&&speed>0){egg='approach';roomZ=cam+5.5;stopZ=roomZ-1.15}
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#030008';ctx.fillRect(0,0,W,H);
+  bend(LOOP*.45);const vx=W/2+bx*F/(LOOP*.45),vy=H/2+by*F/(LOOP*.45);
+  const glow=clamp(depth/6,0,1),g=ctx.createRadialGradient(vx,vy,0,vx,vy,Math.max(W,H)*(.4+glow*.3));
+  g.addColorStop(0,`rgba(150,40,200,${.12+glow*.14})`);g.addColorStop(.5,`rgba(30,90,160,${.06+glow*.04})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+
+  // Endless tunnel: a web that passes you is sent to the back, where the fog hides its arrival.
+  for(const L of layers){while(L.z-cam<.05)L.z+=LOOP;while(L.z-cam>LOOP+.05)L.z-=LOOP}
+  layers.sort((p,q)=>q.z-p.z);
+  if(egg!=='tunnel')drawRoom(roomZ-cam,t,dpr);else bubble.style.opacity=0;
+  let flySeen=false,spiSeen=false;
+  for(const L of layers){
+    const dz=L.z-cam,n=Math.round((L.z-Z0)/GAP),ti=((n%3)+3)%3;
+    if(egg!=='tunnel'&&L.z>roomZ-.25)continue;
+    const fog=Math.pow(clamp((LOOP-dz)/LOOP,0,1),1.6),a=fog*clamp((dz-.07)/.4,0,1);if(a<.01)continue;
+    const s=F/dz,th=n*TWIST+cam*SPIN+(reduced?0:Math.sin(t*.3+n*1.7)*.012),c=Math.cos(th),sn=Math.sin(th);
+    bend(dz);const ss=s*(reduced?1:1+Math.sin(t*.5+n*1.7)*.006),ox=W/2+(bx-camX)*s,oy=H/2+(by-camY)*s;
+    ctx.setTransform(dpr*c*ss/KS,dpr*sn*ss/KS,-dpr*sn*ss/KS,dpr*c*ss/KS,dpr*ox,dpr*oy);
+    ctx.globalAlpha=a;ctx.drawImage(tex[ti],-TS/2,-TS/2);
+    if(spi&&spi.L===L){if(n!==spi.n)spi=null;else{drawSpider(ox,oy,c,sn,ss,dz,a,t,dpr);spiSeen=true}}
+    if(fly&&fly.L===L){if(n!==fly.n){fly=null;nextFly=t+rand(20,50)}else{drawFly(ox,oy,c,sn,ss,dz,a,t,dpr);flySeen=true}}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const An=web.anchors,h=HUES[ti];
+    ctx.strokeStyle=`hsla(${h},100%,75%,${.5*a})`;ctx.lineWidth=clamp(s*.0016,.4,3);ctx.beginPath();
+    for(let k=0;k<An.length;k+=4){const x1=An[k],y1=An[k+1],x2=An[k+2],y2=An[k+3];
+      ctx.moveTo(ox+(x1*c-y1*sn)*ss,oy+(x1*sn+y1*c)*ss);ctx.lineTo(ox+(x2*c-y2*sn)*ss,oy+(x2*sn+y2*c)*ss)}
+    ctx.stroke();
+    const D=web.dew;
+    for(let k=0;k<D.length;k+=4){const x=ox+(D[k]*c-D[k+1]*sn)*ss,y=oy+(D[k]*sn+D[k+1]*c)*ss;if(x<-30||x>W+30||y<-30||y>H+30)continue;
+      const rr=clamp(D[k+2]*s,.6,24),tw=reduced?.8:.55+.45*Math.sin(t*2.2+D[k+3]+n);
+      ctx.fillStyle=`hsla(${h},100%,70%,${.15*a*tw})`;ctx.beginPath();ctx.arc(x,y,rr*2.6,0,6.283);ctx.fill();
+      ctx.fillStyle=`hsla(${h},100%,94%,${.85*a*tw})`;ctx.beginPath();ctx.arc(x,y,rr*.7,0,6.283);ctx.fill()}
+  }
+  ctx.globalAlpha=1;
+
+  if(fly&&!flySeen&&(fly.L.z-cam<.05||egg!=='tunnel')){fly=null;nextFly=t+rand(20,50)}
+  if(spi&&!spiSeen&&(spi.L.z-cam<.05||egg!=='tunnel'))spi=null;
+  if(!spi){spiderBtn.style.opacity=0;spiderBtn.style.pointerEvents='none';spiderBtn.tabIndex=-1;if(!reduced&&egg==='tunnel'&&back>.35&&tune.hidden){spawnSpider(t);back=0}}
+  if(!fly){flyBtn.style.opacity=0;flyBtn.style.pointerEvents='none';flyBtn.tabIndex=-1;
+    if(!reduced&&egg==='tunnel'&&t>nextFly)spawnFly(t)}
+  // motes wrap through the same loop; streak length follows speed
+  ctx.strokeStyle='rgba(190,250,255,.5)';const streak=Math.min(Math.abs(speed)*.16,1.5);
+  for(const d of dust){
+    while(d.z-cam<.08)d.z+=11;while(d.z-cam>11.08)d.z-=11;
+    const dz=d.z-cam,s=F/dz;bend(dz);const px0=d.x+bx,py0=d.y+by,x=W/2+(px0-camX)*s,y=H/2+(py0-camY)*s;if(x<-50||x>W+50||y<-50||y>H+50)continue;
+    const a=clamp(1.2-dz/8,0,1)*clamp((dz-.08)/.5,0,1),s2=F/(dz+streak);
+    ctx.globalAlpha=a;ctx.lineWidth=clamp(.006*s,.5,3.2);ctx.beginPath();ctx.moveTo(x,y);
+    bend(dz+streak);ctx.lineTo(W/2+(d.x+bx-camX)*s2+.01,H/2+(d.y+by-camY)*s2+.01);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  // title fades as you leave the surface; the panel arrives after a short dive and stays
+  if(depth>.65)shown=true;
+  const st=reduced?1:shown?0:1-clamp((depth-.25)/.3,0,1),co=reduced||shown?1:0;
+  so+=(st-so)*Math.min(1,dt*3);surface.style.opacity=reduced?1:so;
+  const cur=parseFloat(core.style.opacity)||0,nc=cur+(co-cur)*Math.min(1,dt*2.5);
+  core.style.opacity=reduced?1:nc;core.style.pointerEvents=(reduced?1:nc)>.5?'auto':'none';
+  core.style.transform=`translateY(${(1-(reduced?1:nc))*-10}px)`;
+  if(!reduced)requestAnimationFrame(frame);
+}
+
+if(reduced){surface.style.alignContent='start';surface.style.paddingTop='12vh';
+  surface.querySelector('p').textContent='';surface.querySelector('.cue').remove()}
+{const tabs=[...document.querySelectorAll('.tabs [role=tab]')];
+  const pick=(b,focus)=>{for(const x of tabs){const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(focus)b.focus()};
+  tabs.forEach((b,i)=>{b.addEventListener('click',()=>pick(b));b.addEventListener('keydown',e=>{
+    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();e.stopPropagation();pick(tabs[(i+d+tabs.length)%tabs.length],true)}})})}
+if(reduced){frame(0);addEventListener('resize',()=>frame(0))}else requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
