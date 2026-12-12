@@ -8,7 +8,8 @@ An endless neon spiderweb tunnel the visitor spirals down. Personal landing page
 
 ## How it works
 
-- **One canvas, drawn every frame.** A single orb web (frame threads, radii, capture spiral, torn hub) is generated once from a fixed seed in `makeWeb()`, then baked into three glowing textures (cyan, magenta, violet) in `bake()`. Every layer reuses those textures.
+- **One web, baked once.** A single orb web (frame threads, radii, capture spiral, torn hub) is generated once from a fixed seed in `makeWeb()`, then baked into three glowing textures (cyan, magenta, violet) in `bake()`. Every layer reuses those textures.
+- **Three stacked canvases, drawn every frame.** `#c` (2D): void, glow, room, anchors, dew, dust. `#g` (WebGL 2): the web layers, one textured square each, mipmapped so far webs don't shimmer; it keeps alpha at 0, so the browser adds it over `#c` like the 2D `'lighter'` mode. `#fx` (2D): fly and spider on top, so their dark halos cover the silk. No WebGL 2 or a lost context falls back to drawing the layers on `#c`. Canvas 2D `drawImage` caused visible stutter on the webs; keep them in WebGL.
 - **Endless tunnel.** 18 layers spaced `GAP` apart. When a layer passes the camera it jumps to the back; fog fades the far end to black so the jump never shows. Each layer's twist and colour come from its position index, so the loop has no seam.
 - **Speed model.** The page does not scroll. Wheel, touch and arrow keys add `boost`; speed eases toward `VMIN × dir + boost`. Boost bleeds away fast (strong braking). The cruise keeps the direction of the last scroll (`dir`), so scrolling up and stopping keeps drifting up, counter-clockwise.
 - **Corkscrew.** The tunnel axis is straight and its far end stays fixed at screen centre; the camera orbits the axis (`ORB`, `ORBW`), so near webs swing around the viewer.

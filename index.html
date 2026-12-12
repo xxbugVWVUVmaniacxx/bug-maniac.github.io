@@ -24,7 +24,7 @@ html,body{height:100%;overflow:hidden;margin:0;background:var(--bg);color:var(--
 
 <style>
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c,#g,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
 .surface{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;place-content:center;text-align:center;padding:0 6vw;pointer-events:none}
@@ -38,6 +38,8 @@ html,body{height:100%;overflow:hidden;margin:0;background:var(--bg);color:var(--
 </style>
 <div id="stage">
   <canvas id="c" aria-hidden="true"></canvas>
+  <canvas id="g" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div class="scan"></div><div class="vig"></div>
   <header class="surface" id="surface">
     <h1>xxbugVWVUVmaniacxx</h1>
@@ -183,7 +185,10 @@ html,body{height:100%;overflow:hidden;margin:0;background:var(--bg);color:var(--
 
 <script>
 {
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+// Three stacked canvases. #c (2D): void, glow, room, anchors, dew, dust. #g (WebGL): the web layers, added on top.
+// #fx (2D): fly and spider, drawn over everything so their dark halos can hide the silk behind them.
+const cv=document.getElementById('c'),bctx=cv.getContext('2d'),gv=document.getElementById('g'),fxv=document.getElementById('fx'),fctx=fxv.getContext('2d');
+let ctx=bctx,fxDirty=false;
 const surface=document.getElementById('surface'),core=document.getElementById('core');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,F=0,small=false;
@@ -241,6 +246,7 @@ function bake(){
     x.strokeStyle=`hsla(${h},100%,88%,.9)`;x.lineWidth=px*1.25;x.stroke(P);
     tex.push(c);
   }
+  upload();
   layers=[];for(let i=0;i<NL;i++)layers.push({z:Z0+i*GAP,t:i%3,rot:i*TWIST,ph:i*1.7});
   const r=rng(42),n=small?130:240;dust=[];
   for(let i=0;i<n;i++)dust.push({x:(r()-.5)*5,y:(r()-.5)*5,z:r()*11,v:.2+r()*.8});
@@ -251,12 +257,52 @@ const LOOP=NL*GAP;let ORB=.16,ORBW=.9;
 let bx=0,by=0,cbx=0,cby=0;
 function bend(){bx=cbx;by=cby}
 
+// WebGL draws the web layers: each is one textured square, added (ONE,ONE) like the 2D 'lighter' mode.
+// Alpha stays 0, so the page composites this canvas additively over #c. Mipmaps keep far webs from shimmering.
+// No WebGL 2 (or a lost context) falls back to drawing the layers on #c as before.
+let gl=null,glTex=[],glU=null;
+function initGL(){
+  const g=gv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+  if(!g||g.isContextLost()){gv.style.display='none';return}
+  const sh=(type,src)=>{const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);return s};
+  const pr=g.createProgram();
+  g.attachShader(pr,sh(g.VERTEX_SHADER,`#version 300 es
+in vec2 p;uniform vec2 uR,uO,uC;uniform float uE;out vec2 v;
+void main(){vec2 l=p*uE;vec2 s=uO+vec2(uC.x*l.x-uC.y*l.y,uC.y*l.x+uC.x*l.y);v=p*.5+.5;gl_Position=vec4(s.x/uR.x*2.-1.,1.-s.y/uR.y*2.,0.,1.);}`));
+  g.attachShader(pr,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D t;uniform float uA;out vec4 o;
+void main(){o=texture(t,v)*uA;}`));
+  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS)){gv.style.display='none';return}
+  g.useProgram(pr);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+  const loc=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+  glU={R:g.getUniformLocation(pr,'uR'),O:g.getUniformLocation(pr,'uO'),C:g.getUniformLocation(pr,'uC'),E:g.getUniformLocation(pr,'uE'),A:g.getUniformLocation(pr,'uA')};
+  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.colorMask(true,true,true,false);g.clearColor(0,0,0,0);
+  gl=g;gv.style.display='';glTex=[];upload();
+}
+function upload(){
+  if(!gl)return;
+  for(const t of glTex)gl.deleteTexture(t);glTex=[];
+  const an=gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  for(const c of tex){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    glTex.push(t)}
+}
+gv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;glTex=[]});
+gv.addEventListener('webglcontextrestored',()=>{initGL();if(reduced)frame(0)});
+
 function resize(){
   const dpr=Math.min(devicePixelRatio||1,2),wasSmall=small;
   W=innerWidth;H=innerHeight;small=W<600;F=small?Math.max(Math.min(W,H)*.71,H*.4):Math.min(W,H)*.62;
-  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  for(const c of[cv,gv,fxv]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  bctx.setTransform(dpr,0,0,dpr,0,0);fxDirty=false;
   if(!web||wasSmall!==small)bake();
 }
+initGL();
 addEventListener('resize',resize);resize();
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -472,6 +518,10 @@ function frame(ms){
   for(const L of layers){while(L.z-cam<.05)L.z+=LOOP;while(L.z-cam>LOOP+.05)L.z-=LOOP}
   layers.sort((p,q)=>q.z-p.z);
   if(egg!=='tunnel')drawRoom(roomZ-cam,t,dpr);else bubble.style.opacity=0;
+  if(gl){gl.viewport(0,0,gv.width,gv.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(glU.R,W,H);gl.uniform1f(glU.E,EXT*R)}
+  if(fxDirty){fctx.setTransform(1,0,0,1,0,0);fctx.clearRect(0,0,fxv.width,fxv.height);fxDirty=false}
+  // fly and spider go on #fx when WebGL is on, so they sit above the silk
+  const onFx=a=>{if(gl){ctx=fctx;ctx.globalAlpha=a;fxDirty=true}};
   let flySeen=false,spiSeen=false;
   for(const L of layers){
     const dz=L.z-cam,n=Math.round((L.z-Z0)/GAP),ti=((n%3)+3)%3;
@@ -479,10 +529,11 @@ function frame(ms){
     const fog=Math.pow(clamp((LOOP-dz)/LOOP,0,1),1.6),a=fog*clamp((dz-.07)/.4,0,1);if(a<.01)continue;
     const s=F/dz,th=n*TWIST+cam*SPIN+(reduced?0:Math.sin(t*.3+n*1.7)*.012),c=Math.cos(th),sn=Math.sin(th);
     bend(dz);const ss=s*(reduced?1:1+Math.sin(t*.5+n*1.7)*.006),ox=W/2+(bx-camX)*s,oy=H/2+(by-camY)*s;
-    ctx.setTransform(dpr*c*ss/KS,dpr*sn*ss/KS,-dpr*sn*ss/KS,dpr*c*ss/KS,dpr*ox,dpr*oy);
-    ctx.globalAlpha=a;ctx.drawImage(tex[ti],-TS/2,-TS/2);
-    if(spi&&spi.L===L){if(n!==spi.n)spi=null;else{drawSpider(ox,oy,c,sn,ss,dz,a,t,dpr);spiSeen=true}}
-    if(fly&&fly.L===L){if(n!==fly.n){fly=null;nextFly=t+rand(20,50)}else{drawFly(ox,oy,c,sn,ss,dz,a,t,dpr);flySeen=true}}
+    ctx.globalAlpha=a;
+    if(gl){gl.bindTexture(gl.TEXTURE_2D,glTex[ti]);gl.uniform2f(glU.O,ox,oy);gl.uniform2f(glU.C,c*ss,sn*ss);gl.uniform1f(glU.A,a);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+    else{ctx.setTransform(dpr*c*ss/KS,dpr*sn*ss/KS,-dpr*sn*ss/KS,dpr*c*ss/KS,dpr*ox,dpr*oy);ctx.drawImage(tex[ti],-TS/2,-TS/2)}
+    if(spi&&spi.L===L){if(n!==spi.n)spi=null;else{onFx(a);drawSpider(ox,oy,c,sn,ss,dz,a,t,dpr);ctx=bctx;spiSeen=true}}
+    if(fly&&fly.L===L){if(n!==fly.n){fly=null;nextFly=t+rand(20,50)}else{onFx(a);drawFly(ox,oy,c,sn,ss,dz,a,t,dpr);ctx=bctx;flySeen=true}}
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const An=web.anchors,h=HUES[ti];
     ctx.strokeStyle=`hsla(${h},100%,75%,${.5*a})`;ctx.lineWidth=clamp(s*.0016,.4,3);ctx.beginPath();
