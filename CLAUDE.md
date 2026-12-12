@@ -9,7 +9,7 @@ An endless neon spiderweb tunnel the visitor spirals down. Personal landing page
 ## How it works
 
 - **One web, baked once.** A single orb web (frame threads, radii, capture spiral, torn hub) is generated once from a fixed seed in `makeWeb()`, then baked into three glowing textures (cyan, magenta, violet) in `bake()`. Every layer reuses those textures.
-- **Three stacked canvases, drawn every frame.** `#c` (2D): void, glow, room, anchors, dew, dust. `#g` (WebGL 2): the web layers, one textured square each, mipmapped so far webs don't shimmer; it keeps alpha at 0, so the browser adds it over `#c` like the 2D `'lighter'` mode. `#fx` (2D): fly and spider on top, so their dark halos cover the silk. No WebGL 2 or a lost context falls back to drawing the layers on `#c`. Canvas 2D `drawImage` caused visible stutter on the webs; keep them in WebGL.
+- **Three stacked canvases, drawn every frame.** `#c` (2D): void, glow, room, anchors, dew, dust. `#g` (WebGL 2): the web layers, one textured square each, mipmapped so far webs don't shimmer; it keeps alpha at 0, so the browser adds it over `#c` like the 2D `'lighter'` mode. The fly is drawn in `#g` too, right after its own web layer, so nearer webs pass in front of it; its dark halo multiplies the silk behind it down. `#fx` (2D): the tuning spider on top, so its dark halo covers the silk. No WebGL 2 or a lost context falls back to drawing the layers on `#c` and the old 2D fly. Canvas 2D `drawImage` caused visible stutter on the webs; keep them in WebGL.
 - **Endless tunnel.** 18 layers spaced `GAP` apart. When a layer passes the camera it jumps to the back; fog fades the far end to black so the jump never shows. Each layer's twist and colour come from its position index, so the loop has no seam.
 - **Speed model.** The page does not scroll. Wheel, touch and arrow keys add `boost`; speed eases toward `VMIN × dir + boost`. Boost bleeds away fast (strong braking). The cruise keeps the direction of the last scroll (`dir`), so scrolling up and stopping keeps drifting up, counter-clockwise.
 - **Corkscrew.** The tunnel axis is straight and its far end stays fixed at screen centre; the camera orbits the axis (`ORB`, `ORBW`), so near webs swing around the viewer.
@@ -31,7 +31,10 @@ An endless neon spiderweb tunnel the visitor spirals down. Personal landing page
 
 ## Easter eggs
 
-- **Fly** — every 20–50 s an acid-lime glitchy fly sticks to a nearby web (never under the panel), with a "Known issue · won't fix" tag. Click opens a fake bug report: "There is a spider in production #404".
+- **Fly** — every 20–50 s an acid-lime 8-bit pixel fly sticks to a nearby web (never under the panel), with a "Known issue · won't fix" tag. Click opens a fake bug report: "There is a spider in production #404".
+  - Drawn by a shader (`FLY_FS`) from 14×14 bitmaps (`PX_BODY`, `PX_EYES`, `PX_WUP`, `PX_WDN`, top half mirrored): head and eyes at the front, wings and six legs off the thorax, two-frame wing flap.
+  - Glitch per pixel: colour split, sideways tears, pixelated bands, dropped blocks, scanlines. Every 1.4–3.6 s it struggles: glitch spike, and a ring of light ripples through its web (`WEB_FS`). Random meltdowns every `GLITCH_BURST_GAP` s jump the glitch to its ceiling, `GLITCH_MAX` = 0.7 (user's pick; 1 is too much).
+  - `?fly` in the address makes flies come every few seconds, for testing.
 - **Spider's room** — dive past depth 32 (about 8–10 s of hard scrolling). Input locks, the tunnel ends at a neon living room; a spider in a bathrobe turns, eight eyes light, says "it's 2am. what." then "out." and ejects you. Toast: "Achievement unlocked: woke the neighbor".
 - **Tuning panel** — scroll back a little and a red spider appears ("Tune me"). Click opens sliders in the top right for all the defaults above. Values persist in that browser only; "Copy values" gives text to paste into chat.
 
